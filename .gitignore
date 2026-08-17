@@ -51,3 +51,4 @@ htmlcov/
 !README.md
 
 .diagrams/
+.veriforge/

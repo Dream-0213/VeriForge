@@ -21,7 +21,7 @@ sys.path.insert(0, str(_ROOT))
 import gradio as gr
 
 from bootstrap.runtime import build_runtime_for_query
-from engine.main_loop import run_main_loop
+from engine.langgraph_app import run_graph
 
 
 def _parse_status_line(line: str, status: dict):
@@ -92,7 +92,9 @@ def _run_task(user_query: str):
         try:
             runtime = build_runtime_for_query(user_query.strip())
             with contextlib.redirect_stdout(TeeStdout()):
-                run_main_loop(runtime)
+                # 当前 Web UI 还没有审批按钮，因此高风险操作默认拒绝；
+                # CLI 会展示完整的 interrupt/resume 人工审批流程。
+                run_graph(runtime, approval_handler=lambda _payload: False)
         except Exception as exc:
             buffer.write(f"\n程序异常退出: {exc}\n")
             log_queue.put(f"\n程序异常退出: {exc}\n")

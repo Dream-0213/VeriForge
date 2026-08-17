@@ -86,3 +86,4 @@ class AgentRuntime:
     max_validate_steps: int = 8  # 单轮验证允许的最大步数。
     max_task_retries: int = 3  # 单个任务最多允许重试几轮。
     max_total_runtime_seconds: int = 600  # 整个程序的总运行预算。
+    require_human_approval: bool = True  # 高风险工具是否必须经过人工审批。

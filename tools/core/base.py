@@ -90,13 +90,21 @@ class BaseTool(ABC):
 
         expanded_path = os.path.expandvars(os.path.expanduser(path))
 
-        if os.path.isabs(expanded_path):
-            # 绝对路径直接标准化后返回。
-            return os.path.abspath(expanded_path)
-
         workspace = self.context.workspace or os.getcwd()
-        # 相对路径统一挂到 workspace 下，确保所有工具解释一致。
-        return os.path.abspath(os.path.join(workspace, expanded_path))
+        workspace_path = os.path.realpath(os.path.abspath(workspace))
+        candidate = (
+            os.path.abspath(expanded_path)
+            if os.path.isabs(expanded_path)
+            else os.path.abspath(os.path.join(workspace_path, expanded_path))
+        )
+        candidate_path = os.path.realpath(candidate)
+        try:
+            common_path = os.path.commonpath([candidate_path, workspace_path])
+        except ValueError as exc:
+            raise ValueError("路径不在当前工作区内") from exc
+        if common_path != workspace_path:
+            raise ValueError(f"拒绝访问工作区外路径: {path}")
+        return candidate_path
 
     def relativize_path(self, path: str) -> str:
         """尽量把绝对路径还原成相对 workspace 的展示路径。
