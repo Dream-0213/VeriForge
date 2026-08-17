@@ -9,7 +9,7 @@
 """
 
 from bootstrap.runtime import bootstrap_runtime
-from engine.main_loop import run_main_loop
+from engine.langgraph_app import run_graph
 
 
 def main():
@@ -24,7 +24,8 @@ def main():
         # 第一步：装配 client、tool service、memory、todo list 等运行时依赖。
         runtime = bootstrap_runtime()
         # 第二步：进入多智能体编排主循环。
-        run_main_loop(runtime)
+        result = run_graph(runtime)
+        print(f"\nThread ID: {result['thread_id']}")
         print("\n程序结束。")
     except Exception as exc:
         # 入口层只做统一兜底，真正的错误定位仍交给上层堆栈。

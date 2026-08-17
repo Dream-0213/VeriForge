@@ -11,6 +11,9 @@ from __future__ import annotations
 import time
 
 from domain.types import AgentRuntime, Task, TERMINAL_TASK_STATUSES
+from domain.types import AgentAction
+from sandbox import SandboxClient
+from security.risk import classify_action
 from utils.console import ConsoleLogger
 
 
@@ -105,8 +108,20 @@ def execute_runtime_tool(runtime: AgentRuntime, tool_name: str, parameters: dict
             indent=log_prefix,
         )
 
+    action = AgentAction(think="", tool=tool_name, parameters=parameters)
+    risk = classify_action(action)
+    if risk.requires_approval and getattr(runtime, "require_human_approval", True):
+        return {
+            "success": False,
+            "error": f"高风险操作必须通过 LangGraph 人工审批节点: {risk.reason}",
+        }
+
     started_at = time.monotonic()
-    result = runtime.tool_service.execute(tool_name, parameters)
+    sandbox_client = getattr(runtime, "sandbox_client", None)
+    if sandbox_client is None:
+        sandbox_client = SandboxClient(runtime.tool_service.get_workspace_path())
+        runtime.sandbox_client = sandbox_client
+    result = sandbox_client.execute(tool_name, parameters)
     elapsed_seconds = time.monotonic() - started_at
     if log_prefix:
         LOGGER.tool_timing(tool_name, elapsed_seconds, indent=log_prefix)
