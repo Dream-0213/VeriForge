@@ -100,6 +100,7 @@ VeriForge/
 ```bash
 python -m unittest discover -s tests -v
 ```
+![功能演示](picture/executor.png)
 
 ## 运行状态
 
@@ -110,10 +111,13 @@ PENDING → RUNNING → DONE
 ```
 
 `FAILED` 表示在现有条件下多次执行仍未成功；`BLOCKED` 表示缺少权限、文件或用户输入等外部条件。
+![功能演示](picture/validator.png)
+![功能演示](picture/result.png)
 
 ## 致谢
 
 本项目在 self-harness 教学架构基础上迭代，后续引入 LangGraph 有状态编排、人工审查和独立沙箱执行边界。
+
 
 ## License
 
